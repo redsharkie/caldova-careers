@@ -7,11 +7,40 @@
  */
 import type { Job } from '../types/job';
 
+/** Return unique department names in alphabetical order. */
+export function getDepartments(jobs: Job[]): string[] {
+  return [...new Set(jobs.map((job) => job.department))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/** Return unique location names in alphabetical order. */
+export function getLocations(jobs: Job[]): string[] {
+  return [...new Set(jobs.map((job) => job.location))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Filter jobs by department and location.
+ * Empty values do not restrict the result.
+ */
+export function filterJobs(
+  jobs: Job[],
+  department: string = '',
+  location: string = '',
+): Job[] {
+  return jobs.filter((job) =>
+    (!department || job.department === department)
+      && (!location || job.location === location),
+  );
+}
+
 /** Return jobs sorted by posted date, newest first (does not mutate input). */
 export function sortByNewest(jobs: Job[]): Job[] {
-    return [...jobs].sort(
-        (a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime(),
-    );
+  return [...jobs].sort(
+    (a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime(),
+  );
 }
 
 /**
@@ -19,14 +48,14 @@ export function sortByNewest(jobs: Job[]): Job[] {
  * e.g. "January 5, 2027". Falls back to the raw value if unparseable.
  */
 export function formatPostedDate(iso: string): string {
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) {
-        return iso;
-    }
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        timeZone: 'UTC',
-    });
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return iso;
+  }
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 }
